@@ -19,6 +19,11 @@ S.tests = S.tests || {}; S.testRuns = S.testRuns || [];
 S.mis = S.mis || {math: {}, eng: {}}; S.mis.math = S.mis.math || {}; S.mis.eng = S.mis.eng || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
+/* ---------- private visit counts (GoatCounter; only the site owner sees the dashboard, no personal data) ---------- */
+function track(path, title) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: path, title: title || path, event: true}); } catch (e) {}
+}
+
 /* ---------- data ---------- */
 async function loadDB() {
   const r = await fetch('data/index.json');
@@ -86,7 +91,7 @@ function go(name, arg) {
   window.scrollTo(0, 0);
   if (name === 'home') return viewHome();
   if (name === 'mistakes') return viewMistakes(arg || S.subj);
-  if (name === 'desmos' || name === 'guide') return viewPage(name);
+  if (name === 'desmos' || name === 'guide') { track('page/' + name, name === 'desmos' ? 'Opened Desmos tricks' : 'Opened English guide'); return viewPage(name); }
   if (name === 'backup') return openBackup();
 }
 document.addEventListener('click', e => {
@@ -274,6 +279,7 @@ async function viewTestResult(tr) {
 let RUN = null;
 async function startRun(cfg) {
   view.innerHTML = '<p class="loading">Loading questions…</p>';
+  if (!cfg.resume) track('start/' + (cfg.test ? cfg.test + '-module' + cfg.stage : cfg.mod) + (cfg.practice ? '-practice' : ''), 'Started: ' + cfg.title);
   const qs = await Promise.all(cfg.qs.map(getQ));
   const p = cfg.resume || {};
   RUN = Object.assign({}, cfg, {
@@ -442,6 +448,8 @@ function finishRun(timeUp) {
     }
   }
   S.runs.push(run);
+  track('finish/' + R.mod + (R.practice ? '-practice' : ''), `Finished ${R.title}: ${run.score}/${run.total}`);
+  track(`score/${R.subj}/${Math.round(run.score / run.total * 10) * 10}pct`, `${SUBJ[R.subj].name} module score about ${Math.round(run.score / run.total * 10) * 10}%`);
   if (!R.mistakes) delete S.prog[R.pkey];
   RUN = null;
   if (R.test) {
@@ -455,6 +463,7 @@ function finishRun(timeUp) {
     const r1 = S.runs.find(r => r.id === st.r1);
     const tr = {tid: R.test, subj: R.subj, num: t.num, r1: st.r1, r2: run.id, route: st.route, score: (r1 ? r1.score : 0) + run.score, date: Date.now()};
     S.testRuns.push(tr); delete S.tests[R.test]; save();
+    track(`test-finish/${R.test}/${tr.route}`, `Finished ${R.test} (${tr.route} module 2): ${tr.score}/${SUBJ[R.subj].n * 2}`);
     return viewTestResult(tr);
   }
   save();
