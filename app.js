@@ -346,7 +346,7 @@ function renderRun() {
       const corr = q.mc ? q.a : (q.self ? 'see explanation' : q.a.join(' or '));
       const msg = ck.ok === true ? (ck.tries === 1 ? '✓ Correct!' : '✓ Correct on the second try.') : ck.ok === false ? `✗ The answer is <b>${esc(corr)}</b>.` : `This one can't be auto-checked. Compare with the explanation.`;
       practiceUI = `<div class="verdict-box ${ck.ok ? 'ok' : ck.ok === false ? 'no' : ''}">${msg}</div>
-        <details class="expl" ${ck.ok === true ? '' : 'open'}><summary>Explanation · ${esc(q.sk)}</summary><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation">` : '<p>No explanation in the export.</p>'}</div></details>`;
+        <details class="expl" ${ck.ok === true ? '' : 'open'}><summary>Explanation · ${esc(q.sk)}</summary><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation">` : '<p>No explanation in the export.</p>'}</div>${aiBlock(q.id, R.ans[q.id])}</details>`;
     }
   }
   $('#qpane').innerHTML = `
@@ -486,7 +486,7 @@ async function viewReview(run, timeUp) {
       const open = body.hidden; body.hidden = !open; b.setAttribute('aria-expanded', open);
       if (open && !body.innerHTML) {
         body.innerHTML = `<h4>Question</h4><div class="qimg"><img src="${q.qi}" alt="Question ${i + 1}" loading="lazy"></div>
-          <h4>Explanation · ${esc(q.sk)}</h4><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation" loading="lazy">` : '<p>No explanation in the export.</p>'}</div>
+          <h4>Explanation · ${esc(q.sk)}</h4><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation" loading="lazy">` : '<p>No explanation in the export.</p>'}</div>${aiBlock(q.id, it.a)}
           ${'' }${it.ok == null ? `<div class="selfgrade">This answer can't be auto-checked. Compare with the explanation: <button class="btn sm" data-sg="1">I was right</button><button class="btn sm ghost" data-sg="0">I was wrong</button></div>` : ''}`;
         sizeImgs(body);
         $$('[data-sg]', body).forEach(sb => sb.onclick = () => {
@@ -550,7 +550,7 @@ async function viewMistakes(subj) {
       if (open && !body.innerHTML) {
         body.innerHTML = '<p class="muted">Loading…</p>';
         const q = await getQ(b.dataset.id);
-        body.innerHTML = `<h4>Question</h4><div class="qimg"><img src="${q.qi}" alt="Question"></div><h4>Explanation</h4><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation">` : ''}</div>
+        body.innerHTML = `<h4>Question</h4><div class="qimg"><img src="${q.qi}" alt="Question"></div><h4>Explanation</h4><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation">` : ''}</div>${aiBlock(q.id, '')}
           <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-tog="${q.id}">${book[q.id].mastered ? 'Move back to open' : 'Mark as fixed'}</button></div>`;
         sizeImgs(body);
         $('[data-tog]', body).onclick = () => { book[q.id].mastered = !book[q.id].mastered; save(); render(); };
@@ -575,6 +575,49 @@ async function viewPage(name) {
   if (!pageCache[name]) pageCache[name] = await fetch(`pages/${name}.html`).then(r => r.text());
   view.innerHTML = pageCache[name];
 }
+
+/* ---------- "Explain simply" with Claude (only where the page runs inside claude.ai) ---------- */
+let SAMPLE = null;
+try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { SAMPLE = s; document.body.classList.toggle('has-ai', !!s); }).catch(() => {}); } catch (e) {}
+function aiBlock(qid, ya) {
+  return `<div class="ai"><button class="btn sm ai-btn" data-explain="${esc(qid)}" data-ya="${esc(ya ?? '')}">✦ Explain simply${DB.q[qid] && DB.q[qid].s === 'math' ? ' + Desmos steps' : ''}</button>
+    <p class="ai-alt muted">Still confused? Screenshot this question and the explanation and send them to Claude.</p><div class="ai-out" hidden></div></div>`;
+}
+function d2b(u) {
+  const i = u.indexOf(','), mime = u.slice(5, u.indexOf(';')), bin = atob(u.slice(i + 1));
+  const arr = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+  return new Blob([arr], {type: mime});
+}
+const AI_ERR = {rate_limited: 'Too many requests right now. Try again in a minute.', session_expired: 'Sign in to Claude again, then retry.', refused: "Claude couldn't explain this one.", upstream_error: 'Connection problem. Tap again to retry.'};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-explain]'); if (!b || !SAMPLE) return;
+  const out = b.parentElement.querySelector('.ai-out');
+  const q = await getQ(b.dataset.explain), ya = b.dataset.ya;
+  const correct = q.mc ? q.a : (q.self ? '(see the official explanation)' : q.a.join(' or '));
+  const isMath = q.s === 'math';
+  const prompt = `You are helping a high-school student prepare for the digital SAT. Image 1 is an official SAT ${isMath ? 'Math' : 'Reading and Writing'} question (topic: ${q.sk}). ${q.ri ? 'Image 2 is the official College Board explanation, which the student finds hard to follow.' : ''}
+Correct answer: ${correct}. ${ya ? 'The student answered: ' + ya + '.' : ''}
+Explain it in very simple, friendly English for someone who is not a native speaker. Plain text only: no markdown, no asterisks, no LaTeX; write math like 3x^2 + 5 = 20.
+Use exactly these short parts, each starting on a new line with its label:
+What they ask: one sentence.
+How to solve: numbered steps, short.
+${ya && ya !== correct ? 'Why ' + ya + ' is wrong: one or two sentences.\n' : ''}${isMath ? 'Desmos: exactly what to type, one line per entry, and what to click or read off. If Desmos does not help on this question, say so in one sentence.' : 'Clue in the text: quote the few words that decide the answer.'}
+Trick for next time: one sentence.
+Keep it under 220 words.`;
+  b.disabled = true; out.hidden = false; out.textContent = 'Thinking…';
+  try {
+    const lim = await SAMPLE.limits().catch(() => null);
+    const imgs = [];
+    if (lim && lim.images) { imgs.push(d2b(q.qi)); if (q.ri && lim.images.maxCount > 1) imgs.push(d2b(q.ri)); }
+    const opts = {onText: ({text}) => { out.textContent = text; }};
+    if (imgs.length) opts.images = imgs;
+    const r = await SAMPLE(prompt, opts);
+    out.textContent = r.text;
+  } catch (err) {
+    if (err && (err.code === 'not_granted' || err.code === 'sampling_disabled' || err.code === 'not_declared')) { document.body.classList.remove('has-ai'); out.hidden = true; }
+    else out.textContent = (err && err.text ? err.text + '\n\n' : '') + (AI_ERR[err && err.code] || 'Something went wrong. Tap again to retry.');
+  } finally { b.disabled = false; }
+});
 
 /* ---------- modals ---------- */
 function modal(html, bind) {
