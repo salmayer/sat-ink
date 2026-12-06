@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAT Ink</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Exam-style SAT modules from the official Question Bank, with a mistake book, Desmos tricks and an English guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAT Ink">
+<meta name="theme-color" content="#efeeeb">
+</head>
+<body>
+<div class="mist" aria-hidden="true"></div>
+<header class="top">
+  <button class="brand" data-go="home" aria-label="Home">
+    <span class="brand-glyph" aria-hidden="true">S</span>
+    <span class="brand-text">SAT Ink</span>
+  </button>
+  <nav class="mainnav" aria-label="Main">
+    <button data-go="home">Modules</button>
+    <button data-go="mistakes">Mistakes</button>
+    <button data-go="desmos">Desmos</button>
+    <button data-go="guide">English guide</button>
+    <button data-go="backup" class="quiet">Backup</button>
+  </nav>
+</header>
+<main id="view" tabindex="-1"><p class="loading">Loading…</p></main>
+<div id="modal" class="modal" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

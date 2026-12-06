@@ -1,0 +1,169 @@
+<section class="page-head">
+  <p class="kicker">Desmos · the calculator inside Bluebook</p>
+  <h1>Desmos tricks</h1>
+  <p class="lede">Everything worth knowing about the built-in graphing calculator, with the exact thing to type. Open Desmos next to this page and try each one once — muscle memory is the whole point.</p>
+</section>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#d-basics">Basics</a><a href="#d-solve">Solve equations</a><a href="#d-systems">Systems</a><a href="#d-quad">Quadratics</a><a href="#d-const">Find a constant</a><a href="#d-equiv">Equivalent expressions</a><a href="#d-reg">Tables &amp; regression</a><a href="#d-func">Functions</a><a href="#d-pct">Percent chains</a><a href="#d-stats">Statistics</a><a href="#d-circle">Circles</a><a href="#d-ineq">Inequalities</a><a href="#d-trig">Trig</a><a href="#d-entry">Entering answers</a><a href="#d-not">When not to use it</a>
+</nav>
+
+<article class="tricks">
+
+<section id="d-basics" class="trick">
+  <h2><span class="n">01</span> Basics that save time</h2>
+  <ul class="rules">
+    <li><b>Only x and y graph.</b> If the question uses t, n or p, retype it with x (and y for the output). <code>h = -16t^2 + 64t</code> → <code>y = -16x^2 + 64x</code>.</li>
+    <li><b>Click the gray dots.</b> Desmos marks x-intercepts, y-intercepts, the vertex and intersections. Click a dot to see its exact coordinates.</li>
+    <li><b>Zoom fit.</b> If you can't see the graph, use the magnifier / "Zoom fit", or set the axes in the wrench menu. SAT numbers are often large (e.g. 0 to 5000).</li>
+    <li><b>Shortcuts:</b> <code>^</code> exponent, <code>sqrt</code> square root, <code>/</code> fraction, <code>abs(x)</code> or <code>|x|</code>, <code>pi</code>.</li>
+    <li><b>Desmos is exact.</b> It gives answers like 1.333333 — convert back with <code>4/3</code> to check which fraction matches a choice.</li>
+  </ul>
+</section>
+
+<section id="d-solve" class="trick">
+  <h2><span class="n">02</span> Solve any one-variable equation</h2>
+  <div class="when"><b>When</b> "What value of x satisfies…", any equation with one unknown — linear, quadratic, radical, absolute value.</div>
+  <div class="type"><b>Type</b> the equation exactly as written: <code>3(x - 4) + 7 = 2x + 9</code></div>
+  <div class="then"><b>Then</b> Desmos draws a vertical line at each solution. Click it → <code>x = 14</code>.</div>
+  <p class="alt">Alternative: <code>y = 3(x-4)+7</code> and <code>y = 2x+9</code>, then click the intersection. The x of the intersection is the solution.</p>
+  <div class="ex"><span class="tag">SAT-style</span> If <i>√(x + 6) = x</i>, what is the solution? Type <code>sqrt(x+6) = x</code> → one line at <b>x = 3</b>. (Desmos automatically drops the fake solution −2 — algebra wouldn't.)</div>
+</section>
+
+<section id="d-systems" class="trick">
+  <h2><span class="n">03</span> Systems of equations</h2>
+  <div class="when"><b>When</b> two equations, "what is the value of x + y", "(x, y) is the solution".</div>
+  <div class="type"><b>Type</b> each equation on its own line — <code>2x + 3y = 12</code> and <code>x - y = 1</code> (no need to solve for y).</div>
+  <div class="then"><b>Then</b> click the intersection → (3, 2). Read off what they ask for: x + y = 5.</div>
+  <ul class="rules">
+    <li><b>One</b> crossing point = one solution · <b>parallel lines</b> = no solution · <b>same line</b> = infinitely many.</li>
+    <li>Nonlinear system ("how many solutions does y = x² and y = 2x + 3 have")? Graph both and count crossings.</li>
+  </ul>
+</section>
+
+<section id="d-quad" class="trick">
+  <h2><span class="n">04</span> Quadratics: zeros, vertex, max/min</h2>
+  <div class="type"><b>Type</b> <code>y = 2x^2 - 8x + 6</code></div>
+  <div class="then"><b>Then</b> click: x-intercepts (1, 0) and (3, 0) → the zeros · the bottom point (2, −2) → the vertex = minimum · (0, 6) → y-intercept.</div>
+  <ul class="rules">
+    <li><b>Sum of solutions</b> = add the two x-intercepts (or −b/a).</li>
+    <li><b>"Maximum height of the ball"</b> = the y of the vertex. <b>"When does it hit the ground"</b> = the positive x-intercept.</li>
+    <li>The vertex is always halfway between the zeros.</li>
+  </ul>
+</section>
+
+<section id="d-const" class="trick">
+  <h2><span class="n">05</span> Find a missing constant with a slider</h2>
+  <div class="when"><b>When</b> there's a letter like k, a, b, c that "is a constant" and a condition: "exactly one solution", "no solution", "the graph passes through (2, 5)".</div>
+  <div class="type"><b>Type</b> the equation with the letter — Desmos offers to <b>add a slider</b>. Click it.</div>
+  <div class="then"><b>Then</b> drag the slider until the condition happens (the parabola just touches the x-axis, the lines become parallel…). Double-check by typing the exact value.</div>
+  <div class="ex"><span class="tag">SAT-style</span> <i>y = x² − kx + 9</i> touches the x-axis at exactly one point, k &gt; 0. Slider on k → touches at <b>k = 6</b>. Algebra check: discriminant <code>k^2 - 4*1*9 = 0</code> → k = 6.</div>
+  <ul class="rules">
+    <li><b>Passes through a point?</b> Faster: plug the point in. <code>5 = a(2)^2 - 3</code> → Desmos shows a = 2.</li>
+    <li><b>Linear system with "no solution"</b> → same slope, different intercept. <b>Infinitely many</b> → everything proportional.</li>
+  </ul>
+</section>
+
+<section id="d-equiv" class="trick">
+  <h2><span class="n">06</span> "Which expression is equivalent…"</h2>
+  <div class="type"><b>Type</b> the original as <code>y = (x+3)^2 - 2(x+1)</code> and each choice as another y = …</div>
+  <div class="then"><b>Then</b> the choice whose graph sits <b>exactly on top</b> of the original is equivalent. Toggle the colored circles on the left to switch graphs on/off.</div>
+  <p class="alt">Works for factoring, expanding, rational expressions and exponent rules. If there are two variables (like a and b), replace them with x and a fixed number.</p>
+</section>
+
+<section id="d-reg" class="trick">
+  <h2><span class="n">07</span> Tables → equation (regression)</h2>
+  <div class="when"><b>When</b> the question gives a table of x and y values and asks for the equation, the slope, or a missing value.</div>
+  <div class="type"><b>Type</b> <code>table</code> (or the + button → table). Fill in x₁ and y₁. Then on a new line type the model with a tilde <code>~</code>:</div>
+  <table class="mini">
+    <tr><th>Pattern</th><th>Type</th></tr>
+    <tr><td>Linear (adds the same amount)</td><td><code>y_1 ~ m x_1 + b</code></td></tr>
+    <tr><td>Exponential (multiplies)</td><td><code>y_1 ~ a b^{x_1}</code></td></tr>
+    <tr><td>Quadratic</td><td><code>y_1 ~ a x_1^2 + b x_1 + c</code></td></tr>
+  </table>
+  <div class="then"><b>Then</b> Desmos prints m, b (or a, b, c). If R² = 1 the fit is perfect — that's the exact equation.</div>
+  <p class="alt">Also the fastest way to get a line through two points: put the two points in the table and regress <code>y_1 ~ m x_1 + b</code>.</p>
+</section>
+
+<section id="d-func" class="trick">
+  <h2><span class="n">08</span> Function notation</h2>
+  <div class="type"><b>Type</b> <code>f(x) = 3x^2 - 5</code> then on a new line <code>f(4)</code> → 43.</div>
+  <ul class="rules">
+    <li>Composition: define g too, then type <code>g(f(2))</code>.</li>
+    <li>"f(x + 1)" or "f(2x)": type <code>y = f(x+1)</code> to see the shifted graph.</li>
+    <li>"For what x does f(x) = 22?" → <code>f(x) = 22</code> gives vertical lines at the answers.</li>
+  </ul>
+</section>
+
+<section id="d-pct" class="trick">
+  <h2><span class="n">09</span> Percent chains</h2>
+  <div class="when"><b>When</b> "A is 30% more than B, B is 40% of C… what percent of C is A?"</div>
+  <div class="type"><b>Type</b> one line each — start the base at 100:</div>
+<pre class="code">c = 100
+b = 0.40 c
+a = 1.30 b</pre>
+  <div class="then"><b>Then</b> Desmos shows a = 52 → A is <b>52%</b> of C.</div>
+  <ul class="rules">
+    <li>"p% more" → × (1 + p/100). "p% less" → × (1 − p/100). "p% of" → × p/100.</li>
+    <li>If they give a real number at the end (like a = 75), set that line instead and leave c as a slider: drag until a = 75, or solve <code>1.3*0.4*c = 75</code>.</li>
+  </ul>
+</section>
+
+<section id="d-stats" class="trick">
+  <h2><span class="n">10</span> Statistics in one line</h2>
+  <table class="mini">
+    <tr><th>What</th><th>Type</th></tr>
+    <tr><td>Mean</td><td><code>mean([4,8,15,16,23,42])</code></td></tr>
+    <tr><td>Median</td><td><code>median([4,8,15,16,23,42])</code></td></tr>
+    <tr><td>Sum</td><td><code>total([4,8,15])</code></td></tr>
+    <tr><td>Standard deviation (only to compare)</td><td><code>stdev([...])</code></td></tr>
+  </table>
+  <ul class="rules">
+    <li>Frequency table? Build the list with <code>repeat</code> is slow — use <b>mean = Σ(value × count) ÷ Σ count</b>: <code>(3*2+4*5+5*3)/(2+5+3)</code>.</li>
+    <li>"Missing value so the mean is 20" → total needed = 20 × n, subtract the others.</li>
+  </ul>
+</section>
+
+<section id="d-circle" class="trick">
+  <h2><span class="n">11</span> Circles</h2>
+  <div class="type"><b>Type</b> the circle equation exactly as given: <code>x^2 + y^2 + 6x - 4y = 12</code></div>
+  <div class="then"><b>Then</b> look at the drawn circle: center is the middle, radius = distance to the edge. Click the left- and right-most points if you need exact values.</div>
+  <p class="alt">Exact formula for <i>x² + y² + Dx + Ey + F = 0</i> (move everything to one side first): center = (−D/2, −E/2), radius = √((D/2)² + (E/2)² − F). Here: center (−3, 2), r = √(9 + 4 + 12) = 5.</p>
+</section>
+
+<section id="d-ineq" class="trick">
+  <h2><span class="n">12</span> Inequalities &amp; "which point is a solution"</h2>
+  <div class="type"><b>Type</b> each inequality: <code>y &lt; 2x + 1</code>, <code>y &gt;= -x + 4</code>. Then type each answer-choice point like <code>(3, 5)</code>.</div>
+  <div class="then"><b>Then</b> the right point sits in the region shaded by <b>all</b> inequalities. Points on a dashed line (&lt; or &gt;) don't count.</div>
+</section>
+
+<section id="d-trig" class="trick">
+  <h2><span class="n">13</span> Trig</h2>
+  <ul class="rules">
+    <li>Wrench menu → <b>Degrees</b> if the question uses degrees (most SAT questions do). Then <code>sin(30)</code> = 0.5.</li>
+    <li>sin(x) = cos(90 − x). Desmos can confirm any identity: graph both sides.</li>
+    <li>Radians: π radians = 180°. To convert, <code>40*pi/180</code>.</li>
+  </ul>
+</section>
+
+<section id="d-entry" class="trick">
+  <h2><span class="n">14</span> Entering student-produced (grid-in) answers</h2>
+  <ul class="rules">
+    <li>Up to <b>5 characters</b> for a positive answer, <b>6</b> for a negative one (the minus sign counts).</li>
+    <li>Fractions are fine: <code>7/3</code>. Don't type mixed numbers (3 1/2 → type <code>7/2</code> or <code>3.5</code>).</li>
+    <li>Too many decimals? Round or cut to fill the space: 2/3 → <code>.6666</code>, <code>.6667</code> or <code>2/3</code> — all accepted.</li>
+    <li>No units, no commas, no % sign.</li>
+  </ul>
+</section>
+
+<section id="d-not" class="trick">
+  <h2><span class="n">15</span> When NOT to use Desmos</h2>
+  <ul class="rules">
+    <li><b>Setting up a word problem.</b> Desmos can't read; first write the equation, then graph it.</li>
+    <li><b>"Which of the following represents…" in words</b> (e.g. "what does 12 represent in the equation") — that's interpretation, not calculation.</li>
+    <li><b>Geometry with a figure.</b> Use angle rules, similar triangles, Pythagoras — Desmos is only for the arithmetic at the end.</li>
+    <li><b>Easy arithmetic.</b> Typing takes longer than thinking. Save Desmos time for quadratics, systems and tables.</li>
+  </ul>
+</section>
+
+</article>
