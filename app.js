@@ -346,7 +346,7 @@ function renderRun() {
       const corr = q.mc ? q.a : (q.self ? 'see explanation' : q.a.join(' or '));
       const msg = ck.ok === true ? (ck.tries === 1 ? '✓ Correct!' : '✓ Correct on the second try.') : ck.ok === false ? `✗ The answer is <b>${esc(corr)}</b>.` : `This one can't be auto-checked. Compare with the explanation.`;
       practiceUI = `<div class="verdict-box ${ck.ok ? 'ok' : ck.ok === false ? 'no' : ''}">${msg}</div>
-        <details class="expl" ${ck.ok === true ? '' : 'open'}><summary>Explanation · ${esc(q.sk)}</summary><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation">` : '<p>No explanation in the export.</p>'}</div>${aiBlock(q.id, R.ans[q.id])}</details>`;
+        ${explainHTML(q, R.ans[q.id], ck.ok === true ? null : 'cb')}`;
     }
   }
   $('#qpane').innerHTML = `
@@ -486,7 +486,7 @@ async function viewReview(run, timeUp) {
       const open = body.hidden; body.hidden = !open; b.setAttribute('aria-expanded', open);
       if (open && !body.innerHTML) {
         body.innerHTML = `<h4>Question</h4><div class="qimg"><img src="${q.qi}" alt="Question ${i + 1}" loading="lazy"></div>
-          <h4>Explanation · ${esc(q.sk)}</h4><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation" loading="lazy">` : '<p>No explanation in the export.</p>'}</div>${aiBlock(q.id, it.a)}
+          ${explainHTML(q, it.a, 'cb')}
           ${'' }${it.ok == null ? `<div class="selfgrade">This answer can't be auto-checked. Compare with the explanation: <button class="btn sm" data-sg="1">I was right</button><button class="btn sm ghost" data-sg="0">I was wrong</button></div>` : ''}`;
         sizeImgs(body);
         $$('[data-sg]', body).forEach(sb => sb.onclick = () => {
@@ -550,7 +550,7 @@ async function viewMistakes(subj) {
       if (open && !body.innerHTML) {
         body.innerHTML = '<p class="muted">Loading…</p>';
         const q = await getQ(b.dataset.id);
-        body.innerHTML = `<h4>Question</h4><div class="qimg"><img src="${q.qi}" alt="Question"></div><h4>Explanation</h4><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="Explanation">` : ''}</div>${aiBlock(q.id, '')}
+        body.innerHTML = `<h4>Question</h4><div class="qimg"><img src="${q.qi}" alt="Question"></div>${explainHTML(q, '', 'cb')}
           <div class="row" style="margin-top:10px"><button class="btn sm ghost" data-tog="${q.id}">${book[q.id].mastered ? 'Move back to open' : 'Mark as fixed'}</button></div>`;
         sizeImgs(body);
         $('[data-tog]', body).onclick = () => { book[q.id].mastered = !book[q.id].mastered; save(); render(); };
@@ -579,6 +579,40 @@ async function viewPage(name) {
 /* ---------- "Explain simply" with Claude (only where the page runs inside claude.ai) ---------- */
 let SAMPLE = null;
 try { if (window.claude && window.claude.use) window.claude.use('sample').then(s => { SAMPLE = s; document.body.classList.toggle('has-ai', !!s); }).catch(() => {}); } catch (e) {}
+/* two buttons: College Board explanation | Explain simply (pre-written, or live Claude in the chat link) */
+let SIMPLE = {};
+fetch('data/simple.json').then(r => r.ok ? r.json() : {}).then(j => { SIMPLE = j || {}; }).catch(() => {});
+function simpleHTML(q) {
+  const x = SIMPLE[q.id];
+  if (!x) return `<div class="simple-none"><p class="muted">The simple explanation for this question is coming soon.</p>${aiBlock(q.id, '')}</div>`;
+  const li = a => (Array.isArray(a) ? a : [a]).filter(Boolean);
+  const desmos = li(x.desmos);
+  return `<div class="simple">
+    <p><b>What they ask:</b> ${esc(x.ask)}</p>
+    <p><b>How to solve:</b></p><ol>${li(x.steps).map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+    ${desmos.length ? `<p><b>${q.s === 'math' ? 'Desmos' : 'Clue in the text'}:</b></p><ul class="dz">${desmos.map(t => `<li>${q.s === 'math' && /^type /i.test(t) ? esc(t).replace(/^type /i, 'Type <code>') + '</code>' : esc(t)}</li>`).join('')}</ul>` : ''}
+    ${x.trap ? `<p><b>Common trap:</b> ${esc(x.trap)}</p>` : ''}
+    ${x.trick ? `<p class="trick-line"><b>Trick:</b> ${esc(x.trick)}</p>` : ''}
+  </div>`;
+}
+function explainHTML(q, ya, open) {
+  return `<div class="xp" data-q="${esc(q.id)}" data-ya="${esc(ya ?? '')}">
+    <div class="xp-tabs" role="group" aria-label="Explanations">
+      <button class="xp-b ${open === 'cb' ? 'on' : ''}" data-xp="cb" aria-expanded="${open === 'cb'}">College Board explanation</button>
+      <button class="xp-b ${open === 'simple' ? 'on' : ''}" data-xp="simple" aria-expanded="${open === 'simple'}">✦ Explain simply</button>
+    </div>
+    <div class="xp-p" data-p="cb" ${open === 'cb' ? '' : 'hidden'}><div class="qimg">${q.ri ? `<img src="${q.ri}" alt="College Board explanation">` : '<p>No explanation in the export.</p>'}</div></div>
+    <div class="xp-p" data-p="simple" ${open === 'simple' ? '' : 'hidden'}>${simpleHTML(q)}</div>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-xp]'); if (!b) return;
+  const box = b.closest('.xp'), k = b.dataset.xp;
+  const panel = box.querySelector(`[data-p="${k}"]`), willOpen = panel.hidden;
+  box.querySelectorAll('.xp-p').forEach(p => { p.hidden = true; });
+  box.querySelectorAll('.xp-b').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-expanded', 'false'); });
+  if (willOpen) { panel.hidden = false; b.classList.add('on'); b.setAttribute('aria-expanded', 'true'); sizeImgs(panel); }
+});
 function aiBlock(qid, ya) {
   return `<div class="ai"><button class="btn sm ai-btn" data-explain="${esc(qid)}" data-ya="${esc(ya ?? '')}">✦ Explain simply${DB.q[qid] && DB.q[qid].s === 'math' ? ' + Desmos steps' : ''}</button>
     <p class="ai-alt muted">Still confused? Screenshot this question and the explanation and send them to Claude.</p><div class="ai-out" hidden></div></div>`;
